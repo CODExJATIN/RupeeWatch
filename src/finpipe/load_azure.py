@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+
+import pandas as pd
+from sqlalchemy import create_engine, text
+
+from .config import azure_url
+
+SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "azure"
+
+
+def engine():
+    return create_engine(azure_url(), fast_executemany=True)
+
+
+def init_schema() -> None:
+    with engine().begin() as c:
+        for stmt in (SQL_DIR / "001_schema.sql").read_text().split("\nGO\n"):
+            if stmt.strip():
+                c.execute(text(stmt))
+
+
+def load(good: pd.DataFrame, rejected: pd.DataFrame, rows_read: int) -> str:
+    run_id = str(uuid.uuid4())
+    eng = engine()
+    with eng.begin() as c:
+        c.execute(text("INSERT INTO ops.etl_run_log(run_id,status,rows_read) VALUES (:r,'running',:n)"),
+                  {"r": run_id, "n": rows_read})
+    try:
+        with eng.begin() as c:
+            c.execute(text("TRUNCATE TABLE stg.market_observations"))
+            good.assign(run_id=run_id).to_sql(
+                "market_observations", c, schema="stg", if_exists="append", index=False, chunksize=1000)
+            if len(rejected):
+                rejected.assign(run_id=run_id).astype({"obs_date": str, "value": str}).to_sql(
+                    "rejected_rows", c, schema="ops", if_exists="append", index=False, chunksize=1000)
+            c.execute(text((SQL_DIR / "002_merge.sql").read_text()))
+            c.execute(text("UPDATE ops.etl_run_log SET status='success', rows_loaded=:g, rows_rejected=:b, "
+                           "finished_at=SYSUTCDATETIME() WHERE run_id=:r"),
+                      {"g": len(good), "b": len(rejected), "r": run_id})
+    except Exception as exc:
+        with eng.begin() as c:
+            c.execute(text("UPDATE ops.etl_run_log SET status='failed', error=:e, finished_at=SYSUTCDATETIME() "
+                           "WHERE run_id=:r"), {"e": str(exc)[:2000], "r": run_id})
+        raise
+    return run_id
