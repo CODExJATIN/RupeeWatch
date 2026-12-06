@@ -25,6 +25,11 @@ CREATE TABLE ops.etl_run_log (
 GO
 IF OBJECT_ID('ops.rejected_rows') IS NULL
 CREATE TABLE ops.rejected_rows (
-  source VARCHAR(30), series_id VARCHAR(40), obs_date VARCHAR(40), value VARCHAR(40),
+  source VARCHAR(30), series_id VARCHAR(40), obs_date NVARCHAR(4000), value NVARCHAR(4000),
   reject_reason VARCHAR(60), run_id CHAR(36),
   rejected_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME());
+GO
+-- Rejected rows keep the original text (RBI note rows run to ~1,100 characters). Safe to re-run.
+ALTER TABLE ops.rejected_rows ALTER COLUMN obs_date NVARCHAR(4000) NULL;
+GO
+ALTER TABLE ops.rejected_rows ALTER COLUMN value NVARCHAR(4000) NULL;

@@ -39,7 +39,11 @@ def load(good: pd.DataFrame, rejected: pd.DataFrame, rows_read: int) -> str:
             good.assign(run_id=run_id).to_sql(
                 "market_observations", c, schema="stg", if_exists="append", index=False, chunksize=1000)
             if len(rejected):
-                rejected.assign(run_id=run_id).astype({"obs_date": str, "value": str}).to_sql(
+                rejected.assign(  # original text, capped at the column size (NVARCHAR(4000))
+                    run_id=run_id,
+                    obs_date=rejected["obs_date"].astype(str).str.slice(0, 4000),
+                    value=rejected["value"].astype(str).str.slice(0, 4000),
+                ).to_sql(
                     "rejected_rows", c, schema="ops", if_exists="append", index=False, chunksize=1000)
             c.execute(text((SQL_DIR / "002_merge.sql").read_text()))
             c.execute(text("UPDATE ops.etl_run_log SET status='success', rows_loaded=:g, rows_rejected=:b, "
