@@ -105,3 +105,13 @@ def test_snowflake_setup_skips_create_database_when_it_exists():
     script = "CREATE DATABASE IF NOT EXISTS FINANCE;\nCREATE SCHEMA IF NOT EXISTS FINANCE.RAW;\n"
     assert setup_statements(script, database_exists=True) == ["CREATE SCHEMA IF NOT EXISTS FINANCE.RAW"]
     assert len(setup_statements(script, database_exists=False)) == 2
+
+
+def test_rejected_rows_keep_the_original_text():
+    raw = pd.DataFrame({"source": ["excel", "excel", "fred"], "series_id": ["REPO_RATE"] * 2 + ["DGS10"],
+                        "obs_date": ["Notes : 1. - : Indicates no change.", "2025-11-29", "1962-02-12"],
+                        "value": [None, "-", None]})
+    good, bad = clean(raw)
+    assert good.empty
+    assert bad.obs_date.tolist() == ["Notes : 1. - : Indicates no change.", "2025-11-29", "1962-02-12"]
+    assert bad.value.tolist() == ["", "-", ""]
