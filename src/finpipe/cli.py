@@ -4,9 +4,9 @@ import logging
 
 import pandas as pd
 
-from . import clean as cleaning
 from . import extract
 from .config import Settings
+from .transform import clean as clean_rows
 
 log = logging.getLogger("finpipe")
 
@@ -29,7 +29,7 @@ def run_extract_and_clean(s: Settings, days: int) -> tuple[pd.DataFrame, pd.Data
         log.warning("EXCEL_URL not set; skipping Excel source (RBI repo rate). GOLD.RBI_DECISION_IMPACT will be empty")
 
     raw = pd.concat(frames, ignore_index=True)
-    good, bad = cleaning.clean(raw)
+    good, bad = clean_rows(raw)
     log.info("read=%d good=%d rejected=%d", len(raw), len(good), len(bad))
     return good, bad, len(raw)
 

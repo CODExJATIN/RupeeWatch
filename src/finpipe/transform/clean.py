@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .extract import COLUMNS
+from ..extract import COLUMNS
 
 
 def _as_text(s: pd.Series) -> pd.Series:

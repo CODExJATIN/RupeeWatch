@@ -3,7 +3,7 @@ import json
 import pandas as pd
 
 from finpipe import extract
-from finpipe.clean import clean
+from finpipe.transform import clean
 
 
 def test_parse_fx_json(tmp_path):
