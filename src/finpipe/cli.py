@@ -36,6 +36,7 @@ def run_extract_and_clean(s: Settings, days: int) -> tuple[pd.DataFrame, pd.Data
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("snowflake.connector").setLevel(logging.WARNING)
     ap = argparse.ArgumentParser(prog="finpipe")
     ap.add_argument("command", choices=["init-db", "extract-clean", "run-all", "migrate-snowflake", "report"])
     ap.add_argument("--days", type=int, default=30)
