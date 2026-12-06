@@ -97,3 +97,11 @@ def test_clean_rejects_batch_where_no_date_parses():
                         "obs_date": ["Notes", None], "value": ["6.5", "6.25"]})
     good, bad = clean(raw)
     assert good.empty and bad.reject_reason.tolist() == ["invalid_date", "invalid_date"]
+
+
+def test_snowflake_setup_skips_create_database_when_it_exists():
+    from finpipe.load_snowflake import setup_statements
+
+    script = "CREATE DATABASE IF NOT EXISTS FINANCE;\nCREATE SCHEMA IF NOT EXISTS FINANCE.RAW;\n"
+    assert setup_statements(script, database_exists=True) == ["CREATE SCHEMA IF NOT EXISTS FINANCE.RAW"]
+    assert len(setup_statements(script, database_exists=False)) == 2

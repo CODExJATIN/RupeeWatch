@@ -14,11 +14,19 @@ from .load_azure import engine
 SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "snowflake"
 
 
+def setup_statements(script: str, database_exists: bool) -> list[str]:
+    stmts = split_sql(script)
+    if database_exists:
+        stmts = [s for s in stmts if not s.upper().lstrip().startswith("CREATE DATABASE")]
+    return stmts
+
+
 def init_schema() -> None:
     conn = snowflake.connector.connect(**snowflake_params())
     try:
+        exists = bool(conn.cursor().execute("SHOW DATABASES LIKE 'FINANCE'").fetchall())
         for name in ("001_setup.sql", "002_gold.sql"):
-            for stmt in split_sql((SQL_DIR / name).read_text()):
+            for stmt in setup_statements((SQL_DIR / name).read_text(), exists):
                 conn.cursor().execute(stmt)
     finally:
         conn.close()
