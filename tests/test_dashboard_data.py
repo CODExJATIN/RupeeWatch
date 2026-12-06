@@ -2,7 +2,7 @@ import decimal
 
 import pandas as pd
 
-from finpipe.dashboard_data import latest_snapshot, tidy, window
+from finpipe.dashboard.data import latest_snapshot, tidy, window
 
 
 def test_tidy_lowercases_and_converts_snowflake_types():
@@ -32,7 +32,7 @@ def test_window_keeps_rows_within_days_of_latest():
 
 
 def test_number_format_by_column_name():
-    from finpipe.dashboard_data import number_format
+    from finpipe.dashboard.data import number_format
 
     assert number_format("usd_inr") == "%.2f"
     assert number_format("usd_inr_1d_change_pct") == "%.3f"
@@ -44,7 +44,7 @@ def test_number_format_by_column_name():
 def test_raw_preview_shows_files_as_landed(tmp_path):
     import json
 
-    from finpipe.dashboard_data import raw_files, raw_preview
+    from finpipe.dashboard.data import raw_files, raw_preview
 
     fx = tmp_path / "fx_json" / "2026-12-06" / "EUR.json"
     fx.parent.mkdir(parents=True)

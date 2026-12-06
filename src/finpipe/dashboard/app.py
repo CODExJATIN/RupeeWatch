@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from finpipe.config import Settings
-from finpipe.dashboard_data import latest_snapshot, number_format, raw_files, raw_preview, tidy, window
+from finpipe.dashboard.data import latest_snapshot, number_format, raw_files, raw_preview, tidy, window
 
 BLUE = "#1553fd"
 ORANGE = "#aa5b00"

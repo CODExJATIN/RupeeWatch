@@ -76,7 +76,7 @@ because loads merge rather than replace. (FRED always returns its full history.)
 **Streamlit** (runs locally, reads the Snowflake GOLD views only, so it never wakes Azure SQL):
 ```bash
 uv sync --extra dashboard
-uv run --extra dashboard streamlit run src/finpipe/dashboard.py   # opens http://localhost:8501
+uv run --extra dashboard streamlit run src/finpipe/dashboard/app.py   # opens http://localhost:8501
 ```
 It shows the data at every layer as readable tables (numbers formatted, date filters, CSV download):
 - **Overview**: latest rate, yield and repo rate, the last 15 trading days, correlations, latest RBI decisions.
