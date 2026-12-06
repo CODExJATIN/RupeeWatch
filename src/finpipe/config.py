@@ -15,11 +15,11 @@ class Settings:
     fx_symbols: str = os.getenv("FX_SYMBOLS", "USD,GBP,INR,JPY")
     fred_series: str = os.getenv("FRED_SERIES", "DGS10,DEXINUS")
     excel_url: str = os.getenv("EXCEL_URL", "")
-    excel_sheet: str = os.getenv("EXCEL_SHEET", "0")
-    excel_date_col: str = os.getenv("EXCEL_DATE_COL", "0")
-    excel_value_col: str = os.getenv("EXCEL_VALUE_COL", "2")
+    excel_sheet: str = os.getenv("EXCEL_SHEET", "all")
+    excel_date_col: str = os.getenv("EXCEL_DATE_COL", "1")
+    excel_value_col: str = os.getenv("EXCEL_VALUE_COL", "3")
     excel_series_id: str = os.getenv("EXCEL_SERIES_ID", "REPO_RATE")
-    excel_header_row: int = int(os.getenv("EXCEL_HEADER_ROW", "0"))
+    excel_header_row: int = int(os.getenv("EXCEL_HEADER_ROW", "5"))
     excel_dayfirst: bool = os.getenv("EXCEL_DAYFIRST", "true").lower() == "true"
 
 

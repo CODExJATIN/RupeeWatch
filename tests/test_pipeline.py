@@ -72,6 +72,26 @@ def test_fetch_excel_local_file(tmp_path):
     assert landed.read_bytes() == b"x" and landed.parent.parent.name == "excel"
 
 
+def test_parse_excel_real_date_cells_are_not_day_swapped(tmp_path):
+    import datetime as dt
+
+    p = tmp_path / "rbi.xlsx"
+    pd.DataFrame({"Effective Date": [dt.datetime(2025, 12, 5), "06-06-2025"],
+                  "Repo": [5.25, 5.50]}).to_excel(p, index=False)
+    df = extract.parse_excel(p, "0", "0", "1", "REPO_RATE", dayfirst=True)
+    assert df.obs_date.tolist() == ["2025-12-05", "2025-06-06"]
+
+
+def test_parse_excel_all_sheets(tmp_path):
+    p = tmp_path / "rbi.xlsx"
+    with pd.ExcelWriter(p) as w:
+        pd.DataFrame({"Date": ["2016-10-04"], "Repo": [6.25]}).to_excel(w, sheet_name="T_40(i)", index=False)
+        pd.DataFrame({"Date": ["2025-12-05"], "Repo": [5.25]}).to_excel(w, sheet_name="T_40(ii)", index=False)
+    df = extract.parse_excel(p, "all", "0", "1", "REPO_RATE")
+    assert df.obs_date.tolist() == ["2016-10-04", "2025-12-05"]
+    assert df.value.tolist() == [6.25, 5.25]
+
+
 def test_clean_rejects_batch_where_no_date_parses():
     raw = pd.DataFrame({"source": ["excel"] * 2, "series_id": ["REPO_RATE"] * 2,
                         "obs_date": ["Notes", None], "value": ["6.5", "6.25"]})
