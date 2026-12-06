@@ -44,6 +44,31 @@ They're views, so they always reflect the latest load with no refresh step. `fin
 and `finpipe report` prints them in the terminal. Correlation shows that two series moved together,
 not that one caused the other.
 
+## Project structure
+```
+src/finpipe/
+├── cli.py                 # `finpipe` commands: extract-clean, init-db, run-all, check, report
+├── config.py              # settings from .env, connection details, SQL_DIR
+├── extract/               # bronze: download each source untouched, parse to the long format
+│   ├── common.py          #   COLUMNS (source, series_id, obs_date, value), HTTP retries, landing zone
+│   ├── frankfurter.py     #   JSON: ECB exchange rates
+│   ├── fred.py            #   CSV: US 10Y yield, USD→INR
+│   └── rbi_excel.py       #   Excel: RBI Table 40 repo rate
+├── transform/
+│   └── clean.py           # silver: validate; good rows + rejected rows with a reason
+├── load/
+│   ├── azure.py           # Azure SQL: staging -> MERGE -> core, run log, connection retry
+│   ├── snowflake.py       # Snowflake: incremental by watermark, schemas, report queries
+│   └── reconcile.py       # row counts per series, Azure vs Snowflake
+├── dashboard/
+│   ├── app.py             # Streamlit pages
+│   └── data.py            # pure helpers (formatting, raw-file preview), unit tested
+└── utils/
+    └── sql.py             # split a .sql script into statements
+sql/azure/                 # Azure SQL schema and MERGE
+sql/snowflake/             # Snowflake setup, GOLD views, Snowsight tile queries
+tests/                     # mirrors src/finpipe: extract/, transform/, load/, dashboard/, plus test_gold.py
+```
 
 ## Setup
 ```bash
