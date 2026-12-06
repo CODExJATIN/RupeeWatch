@@ -1,5 +1,7 @@
 # finance-pipeline: Rupee Watch
 
+[![tests](https://github.com/CODExJATIN/finance-pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/CODExJATIN/finance-pipeline/actions/workflows/tests.yml)
+
 **Question it answers: what is driving the Indian rupee?**
 
 Pulls currency rates (JSON), US interest rates (CSV) and RBI policy rates (Excel), cleans and
@@ -50,8 +52,8 @@ cp .env.example .env         # fill in Azure SQL + Snowflake credentials
 ```
 - **Azure SQL** needs **ODBC Driver 18 for SQL Server** installed locally and your IP allowed in the server
   firewall. `AZURE_SQL_DATABASE` is the database's real name (an Azure free-offer database is called something
-  like `free-sql-db-1234567`). A serverless database pauses when idle: the first connection after a break can
-  fail with "Login timeout expired" for about a minute while it resumes, so just run again.
+  like `free-sql-db-1234567`). A serverless database pauses when idle and answers "Login timeout expired" for
+  about a minute while it resumes; the pipeline retries the connection (up to ~2 minutes) instead of failing.
 - **Snowflake** signs in with a password or a key pair (`SNOWFLAKE_PRIVATE_KEY_FILE`, an unencrypted `.p8`).
   A role that only owns the `FINANCE` database is enough: `init-db` skips `CREATE DATABASE` when it already exists.
 
@@ -60,10 +62,12 @@ cp .env.example .env         # fill in Azure SQL + Snowflake credentials
 uv run pytest                          # offline tests, no credentials needed
 uv run finpipe extract-clean --days 30 # writes data/clean/good.parquet + rejected.csv
 uv run finpipe init-db                 # creates Azure SQL + Snowflake schemas
-uv run finpipe run-all --days 30       # extract -> clean -> Azure SQL -> Snowflake
+uv run finpipe run-all --days 30       # extract -> clean -> Azure SQL -> Snowflake -> row-count check
 uv run finpipe migrate-snowflake       # just the Azure -> Snowflake hop
+uv run finpipe check                   # rows per series in Azure SQL vs Snowflake; exit 1 on a mismatch
 uv run finpipe report                  # prints the gold views from Snowflake
 ```
+GitHub Actions runs the offline tests on every push (Python 3.12 and 3.14).
 `uv run pytest` also runs the gold SQL locally: sqlglot translates it to DuckDB and checks the results on sample data.
 The first load needs history: `run-all --days 1826` backfills 5 years of FX. After that, `--days 30` is enough
 because loads merge rather than replace. (FRED always returns its full history.)
@@ -120,7 +124,7 @@ Without this file the pipeline still runs, but `RBI_DECISION_IMPACT` stays empty
 ## Roadmap
 - [x] Run end to end against real Azure SQL and Snowflake.
 - [x] Dashboards: Streamlit app and Snowsight tiles on the `GOLD` views.
-- [ ] Schedule daily runs (GitHub Actions or cron) and run the tests in CI.
-- [ ] Retry the Azure connection while a paused database resumes; reconcile Azure vs Snowflake row counts.
+- [x] Tests in CI; retry the Azure connection while a paused database resumes; reconcile Azure vs Snowflake row counts.
+- [ ] Schedule daily runs (cron or GitHub Actions).
 - [ ] Optional: Power BI on Snowflake (needs Windows), a React app animating the pipeline from `ops.etl_run_log`,
       landing raw files in Azure Blob/ADLS.
