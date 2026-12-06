@@ -16,6 +16,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "duckdb>=1.1", "sqlglot>=25"]
+dashboard = [
+    "streamlit>=1.68.0",
+]
 
 [project.scripts]
 finpipe = "finpipe.cli:main"
