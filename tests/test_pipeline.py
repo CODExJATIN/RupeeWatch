@@ -100,7 +100,7 @@ def test_clean_rejects_batch_where_no_date_parses():
 
 
 def test_snowflake_setup_skips_create_database_when_it_exists():
-    from finpipe.load_snowflake import setup_statements
+    from finpipe.load.snowflake import setup_statements
 
     script = "CREATE DATABASE IF NOT EXISTS FINANCE;\nCREATE SCHEMA IF NOT EXISTS FINANCE.RAW;\n"
     assert setup_statements(script, database_exists=True) == ["CREATE SCHEMA IF NOT EXISTS FINANCE.RAW"]

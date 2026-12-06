@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
-from finpipe.load_azure import retry
+from finpipe.load.azure import retry
 
 
 def _paused():

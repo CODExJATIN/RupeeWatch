@@ -45,7 +45,7 @@ def main() -> None:
     s = Settings()
 
     if a.command == "init-db":
-        from . import load_azure, load_snowflake
+        from .load import azure as load_azure, snowflake as load_snowflake
         load_azure.init_schema()
         load_snowflake.init_schema()
     elif a.command == "extract-clean":
@@ -54,24 +54,24 @@ def main() -> None:
         good.to_parquet(s.staging_dir / "good.parquet")
         bad.to_csv(s.staging_dir / "rejected.csv", index=False)
     elif a.command == "run-all":
-        from . import load_azure, load_snowflake, reconcile
+        from .load import azure as load_azure, reconcile, snowflake as load_snowflake
         good, bad, n = run_extract_and_clean(s, a.days)
         run_id = load_azure.load(good, bad, n)
         log.info("azure run %s done; migrated %d rows to snowflake", run_id, load_snowflake.migrate())
         result = reconcile.reconcile()
         (log.info if (result.status == "ok").all() else log.warning)(reconcile.summary(result))
     elif a.command == "migrate-snowflake":
-        from . import load_snowflake
+        from .load import snowflake as load_snowflake
         log.info("migrated %d rows", load_snowflake.migrate())
     elif a.command == "check":
-        from . import reconcile
+        from .load import reconcile
         result = reconcile.reconcile()
         print(result.to_string(index=False))
         print(reconcile.summary(result))
         if (result.status != "ok").any():
             raise SystemExit(1)
     elif a.command == "report":
-        from . import load_snowflake
+        from .load import snowflake as load_snowflake
         pd.set_option("display.width", 200, "display.max_columns", 20)
         for title, df in load_snowflake.report().items():
             print(f"\n=== {title} ===")

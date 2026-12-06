@@ -1,17 +1,16 @@
 from __future__ import annotations
 
-from pathlib import Path
 
 import pandas as pd
 import snowflake.connector
 from snowflake.connector.pandas_tools import write_pandas
 from sqlalchemy import text
 
-from .config import snowflake_params
-from .utils.sql import split_sql
-from .load_azure import engine
+from ..config import SQL_DIR as _SQL_ROOT, snowflake_params
+from ..utils.sql import split_sql
+from .azure import engine
 
-SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "snowflake"
+SQL_DIR = _SQL_ROOT / "snowflake"
 
 
 def setup_statements(script: str, database_exists: bool) -> list[str]:

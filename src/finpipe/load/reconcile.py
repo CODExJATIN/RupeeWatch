@@ -20,8 +20,8 @@ def reconcile() -> pd.DataFrame:
     import snowflake.connector
     from sqlalchemy import text
 
-    from .config import snowflake_params
-    from .load_azure import engine
+    from ..config import snowflake_params
+    from .azure import engine
 
     with engine().connect() as c:
         azure = pd.read_sql(text(COUNT_SQL.format(table="core.market_observations")), c)

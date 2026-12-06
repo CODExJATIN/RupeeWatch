@@ -110,7 +110,7 @@ def sf(sql: str) -> pd.DataFrame:
 def azure(sql: str, as_text: bool = False) -> pd.DataFrame:
     from sqlalchemy import text
 
-    from finpipe.load_azure import engine
+    from finpipe.load.azure import engine
 
     for attempt in range(8):
         try:

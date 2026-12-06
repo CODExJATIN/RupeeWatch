@@ -5,15 +5,14 @@ import functools
 import logging
 import time
 import uuid
-from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
 
-from .config import azure_url
+from ..config import SQL_DIR as _SQL_ROOT, azure_url
 
-SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "azure"
+SQL_DIR = _SQL_ROOT / "azure"
 log = logging.getLogger("finpipe")
 
 

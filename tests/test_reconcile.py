@@ -1,6 +1,6 @@
 import pandas as pd
 
-from finpipe.reconcile import compare_counts, summary
+from finpipe.load.reconcile import compare_counts, summary
 
 
 def test_counts_match():
