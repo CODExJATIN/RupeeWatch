@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import atexit
+import functools
 import uuid
 from pathlib import Path
 
@@ -11,8 +13,11 @@ from .config import azure_url
 SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "azure"
 
 
+@functools.cache
 def engine():
-    return create_engine(azure_url(), fast_executemany=True)
+    eng = create_engine(azure_url(), fast_executemany=True)
+    atexit.register(eng.dispose)
+    return eng
 
 
 def init_schema() -> None:
