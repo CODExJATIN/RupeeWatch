@@ -59,10 +59,14 @@ def migrate() -> int:
         cur = conn.cursor()
         cur.execute("SELECT COALESCE(MAX(last_updated_at), '1900-01-01'::TIMESTAMP_NTZ) FROM FINANCE.OPS.WATERMARK")
         wm = cur.fetchone()[0]
+        # Azure DATETIME2 keeps 100ns, but the watermark round-trips through Python (microseconds),
+        # so it is truncated: 15:12:38.0550433 is stored as .055043. A plain `updated_at > :wm`
+        # would then re-migrate the last batch forever. Rows already migrated are < wm + 1us.
         with engine().connect() as c:
             df = pd.read_sql(
                 text("SELECT source, series_id, obs_date, value, updated_at FROM core.market_observations "
-                     "WHERE updated_at > :wm"), c, params={"wm": wm})
+                     "WHERE updated_at >= DATEADD(MICROSECOND, 1, CAST(:wm AS DATETIME2(7)))"),
+                c, params={"wm": wm})
         if df.empty:
             return 0
         df.columns = [c.upper() for c in df.columns]
