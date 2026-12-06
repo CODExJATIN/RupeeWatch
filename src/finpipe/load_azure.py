@@ -2,21 +2,44 @@ from __future__ import annotations
 
 import atexit
 import functools
+import logging
+import time
 import uuid
 from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import create_engine, text
+from sqlalchemy.exc import OperationalError
 
 from .config import azure_url
 
 SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "azure"
+log = logging.getLogger("finpipe")
+
+
+def retry(fn, attempts: int = 8, delay: float = 15.0, sleep=time.sleep):
+    for attempt in range(1, attempts + 1):
+        try:
+            return fn()
+        except OperationalError:
+            if attempt == attempts:
+                raise
+            log.warning("Azure SQL not reachable (attempt %d/%d), probably resuming from pause; "
+                        "retrying in %.0fs", attempt, attempts, delay)
+            sleep(delay)
+    raise RuntimeError("unreachable")
+
+
+def _ping(eng) -> None:
+    with eng.connect() as c:
+        c.execute(text("SELECT 1"))
 
 
 @functools.cache
 def engine():
     eng = create_engine(azure_url(), fast_executemany=True)
     atexit.register(eng.dispose)
+    retry(lambda: _ping(eng))
     return eng
 
 
