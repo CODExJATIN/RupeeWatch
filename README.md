@@ -74,8 +74,15 @@ because loads merge rather than replace. (FRED always returns its full history.)
 uv sync --extra dashboard
 uv run --extra dashboard streamlit run src/finpipe/dashboard.py   # opens http://localhost:8501
 ```
-Tiles for the latest rate, US yield and repo rate; tabs for the rupee with RBI decisions, US yields vs the
-rupee, RBI decision impact, the monthly summary and what's loaded. Data is cached for 10 minutes.
+It shows the data at every layer as readable tables (numbers formatted, date filters, CSV download):
+- **Overview**: latest rate, yield and repo rate, the last 15 trading days, correlations, latest RBI decisions.
+- **Gold views**: each view in full, with a one-line note on how it's built; a chart is optional.
+- **Clean data**: every validated row in Snowflake, filtered by series and date, plus counts per series.
+- **Azure SQL**: the run diary and the latest run's rejected rows, with the original text that failed.
+  Loads on a button press, because a paused Azure database takes about a minute to wake.
+- **Raw files**: each landed file exactly as downloaded (the RBI sheets cell by cell).
+
+Snowflake data is cached for 10 minutes (the sidebar has a refresh button).
 
 **Snowsight** (Snowflake's web UI, nothing to install): `sql/snowflake/snowsight_dashboard.sql` has one
 query per tile and the chart to pick for each. Your own Snowflake user needs `FINPIPE_ROLE`
