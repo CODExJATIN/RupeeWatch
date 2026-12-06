@@ -9,14 +9,17 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     df = df.copy()
     df["source"] = df["source"].astype(str).str.strip().str.lower()
     df["series_id"] = df["series_id"].astype(str).str.strip().str.upper()
-    df["obs_date"] = pd.to_datetime(df["obs_date"], errors="coerce").dt.date
+    # Compare dates as timestamps: if no date parses, pandas keeps datetime64 dtype after .dt.date,
+    # and comparing that to a datetime.date raises instead of rejecting the rows.
+    parsed = pd.to_datetime(df["obs_date"], errors="coerce")
+    df["obs_date"] = parsed.dt.date
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
 
     reason = pd.Series("", index=df.index)
-    reason[df["obs_date"].isna()] = "invalid_date"
+    reason[parsed.isna()] = "invalid_date"
     reason[(reason == "") & df["value"].isna()] = "missing_or_non_numeric_value"
     reason[(reason == "") & (df["value"] <= 0)] = "non_positive_value"
-    reason[(reason == "") & (df["obs_date"] > pd.Timestamp.today().date())] = "future_date"
+    reason[(reason == "") & (parsed > pd.Timestamp.today().normalize())] = "future_date"
     reason[(reason == "") & df["series_id"].isin(["", "NAN"])] = "missing_series_id"
 
     bad = df[reason != ""].assign(reject_reason=reason[reason != ""])

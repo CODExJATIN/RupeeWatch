@@ -70,3 +70,10 @@ def test_fetch_excel_local_file(tmp_path):
     src.write_bytes(b"x")
     landed = extract.fetch_excel(tmp_path / "raw", str(src))
     assert landed.read_bytes() == b"x" and landed.parent.parent.name == "excel"
+
+
+def test_clean_rejects_batch_where_no_date_parses():
+    raw = pd.DataFrame({"source": ["excel"] * 2, "series_id": ["REPO_RATE"] * 2,
+                        "obs_date": ["Notes", None], "value": ["6.5", "6.25"]})
+    good, bad = clean(raw)
+    assert good.empty and bad.reject_reason.tolist() == ["invalid_date", "invalid_date"]
