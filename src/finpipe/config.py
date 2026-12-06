@@ -38,4 +38,10 @@ def azure_url() -> str:
 
 def snowflake_params() -> dict:
     keys = ["account", "user", "password", "warehouse", "database", "role"]
-    return {k: os.environ[f"SNOWFLAKE_{k.upper()}"] for k in keys if os.getenv(f"SNOWFLAKE_{k.upper()}")}
+    params = {k: os.environ[f"SNOWFLAKE_{k.upper()}"] for k in keys if os.getenv(f"SNOWFLAKE_{k.upper()}")}
+    key_file = os.getenv("SNOWFLAKE_PRIVATE_KEY_FILE")
+    if key_file:
+        params["private_key_file"] = os.path.expanduser(key_file)
+        params["authenticator"] = "SNOWFLAKE_JWT"
+        params.pop("password", None)
+    return params
