@@ -29,3 +29,32 @@ def test_window_keeps_rows_within_days_of_latest():
     df = pd.DataFrame({"obs_date": pd.to_datetime(["2020-01-01", "2026-01-01", "2026-12-01"])})
     assert len(window(df, 365)) == 2
     assert len(window(df, None)) == 3
+
+
+def test_number_format_by_column_name():
+    from finpipe.dashboard_data import number_format
+
+    assert number_format("usd_inr") == "%.2f"
+    assert number_format("usd_inr_1d_change_pct") == "%.3f"
+    assert number_format("correlation_levels") == "%.3f"
+    assert number_format("trading_days") == "%d"
+    assert number_format("value") == "%.4f"
+
+
+def test_raw_preview_shows_files_as_landed(tmp_path):
+    import json
+
+    from finpipe.dashboard_data import raw_files, raw_preview
+
+    fx = tmp_path / "fx_json" / "2026-12-06" / "EUR.json"
+    fx.parent.mkdir(parents=True)
+    fx.write_text(json.dumps({"base": "EUR", "rates": {"2025-12-05": {"INR": 104.733, "USD": 1.1645}}}))
+    csv = tmp_path / "fred_csv" / "2026-12-06" / "DGS10.csv"
+    csv.parent.mkdir(parents=True)
+    csv.write_text("observation_date,DGS10\n1962-02-12,\n2025-12-05,4.14\n")
+
+    assert set(raw_files(tmp_path).source) == {"fx_json", "fred_csv"}
+    rates = raw_preview(fx)["rates"]
+    assert rates.iloc[0].to_dict() == {"date": "2025-12-05", "INR": 104.733, "USD": 1.1645}
+    first = raw_preview(csv)["first rows"]
+    assert first.DGS10.tolist() == ["", "4.14"]
