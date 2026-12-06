@@ -5,7 +5,7 @@ import pytest
 duckdb = pytest.importorskip("duckdb")
 sqlglot = pytest.importorskip("sqlglot")
 
-from finpipe.sqlutil import split_sql  # noqa: E402
+from finpipe.utils.sql import split_sql  # noqa: E402
 
 GOLD_SQL = Path(__file__).resolve().parents[1] / "sql" / "snowflake" / "002_gold.sql"
 

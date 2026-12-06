@@ -8,7 +8,7 @@ from snowflake.connector.pandas_tools import write_pandas
 from sqlalchemy import text
 
 from .config import snowflake_params
-from .sqlutil import split_sql
+from .utils.sql import split_sql
 from .load_azure import engine
 
 SQL_DIR = Path(__file__).resolve().parents[2] / "sql" / "snowflake"
