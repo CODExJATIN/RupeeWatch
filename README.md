@@ -8,6 +8,11 @@ Pulls currency rates (JSON), US interest rates (CSV) and RBI policy rates (Excel
 validates them, loads them into **Azure SQL**, migrates them incrementally to **Snowflake**, and
 builds a **gold layer** of views that answer the question directly.
 
+## Architecture
+![Rupee Watch architecture: data sources are ingested by Python into raw files (bronze), cleaned and merged into Azure SQL (silver), copied incrementally to Snowflake gold views (gold), and reported in Streamlit and Snowsight](docs/architecture.png)
+
+The same flow in detail:
+
 ```
 Frankfurter FX (JSON) ─┐
 FRED series   (CSV)  ──┼─> data/raw/<source>/<date>/  (landing, untouched)
